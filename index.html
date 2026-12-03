@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>Опросник для подготовки 3-НДФЛ</title>
+<style>
+:root{
+  --bg:#f5f4f0; --surface:#fff; --ink:#1c2128; --muted:#5f6772; --faint:#8a919b;
+  --line:#e2dfd8; --field:#d4d0c8;
+  --accent:#9e1b24; --accent-ink:#fff; --accent-soft:#f6e9e9;
+  --ok:#2d6b47; --ok-soft:#e6f1ea; --warn:#8a5a0b; --warn-soft:#fbf1dc; --err:#a3231b; --err-soft:#fbe9e7;
+  --r:12px; --shadow:0 1px 2px rgba(20,24,30,.05),0 2px 10px rgba(20,24,30,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand .co{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:650}
+.brand .ti{font-weight:600;font-size:16px;line-height:1.3}
+.saved{font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.saved i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.layout{max-width:1120px;margin:0 auto;padding:30px 24px 130px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;align-items:start}
+.rail{position:sticky;top:20px}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:9px;width:100%;box-sizing:border-box}
+.rail li button:hover{background:rgba(255,255,255,.6)}
+.rail li button:focus-visible{outline:2px solid var(--accent)}
+.rail .dot{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--field);display:grid;place-items:center;font-size:12px;font-weight:650;color:var(--muted);background:var(--surface)}
+.rail li.cur button{background:var(--surface);box-shadow:var(--shadow)}
+.rail li.cur .dot{border-color:var(--accent);color:var(--accent)}
+.rail li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.rail .lbl{font-size:14px;font-weight:550;line-height:1.3;padding-top:3px}
+.rail .cnt{font-size:12px;color:var(--faint);font-weight:400}
+.rail .tip{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.5;padding:12px;border-top:1px solid var(--line)}
+.bar{display:none}
+main{min-width:0}
+h2.st{font-size:27px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 24px;max-width:64ch}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow);transition:box-shadow .3s}
+.q.flash{box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.qn{flex:none;font-size:12px;font-weight:650;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-top:2px;font-variant-numeric:tabular-nums}
+.q h3{font-size:16.5px;line-height:1.38;margin:0;font-weight:600}
+.hint{color:var(--muted);font-size:14px;margin:5px 0 0;max-width:68ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px;margin-top:14px;background:var(--bg)}
+.seg button{all:unset;cursor:pointer;padding:7px 18px;border-radius:7px;font-weight:550;font-size:14px;color:var(--ink);text-align:center}
+.seg button:hover{background:#fff}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg button.on[data-k=no]{background:#4a525d;color:#fff}
+.seg button.on[data-k=unsure]{background:var(--warn);color:#fff}
+.details{margin-top:18px;border-top:1px dashed var(--line);padding-top:18px}
+.note-ok{font-size:14px;color:var(--muted);margin:0 0 12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;background:#fcfcfa}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:14px}
+.field.full{grid-column:1/-1}
+.field>label,.field>.lbl{display:block;font-size:13px;font-weight:550;margin-bottom:5px}
+.opt{color:var(--faint);font-weight:400}
+.req{color:var(--accent)}
+.help{font-size:12.5px;color:var(--faint);margin-top:4px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--field);border-radius:8px;background:#fff;color:var(--ink);min-height:41px}
+textarea{resize:vertical;min-height:66px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.bad{border-color:var(--err);background:var(--err-soft)}
+.money{display:flex;gap:6px}
+.money select{width:104px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{all:unset;cursor:pointer;border:1px solid var(--field);border-radius:999px;padding:6px 13px;font-size:13.5px;background:#fff;line-height:1.3}
+.chip:hover{border-color:var(--accent)}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:550}
+.chip.on::before{content:"✓ "}
+.chip.sm{font-size:12.5px;padding:4px 11px}
+.docs{margin:2px 0 14px}
+.dochint{font-size:13.5px;color:var(--muted);margin-bottom:9px;line-height:1.5}
+.dochint b{color:var(--ink);font-weight:600}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed #cdc8bd;border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;font-size:14px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop svg{flex:none;color:var(--accent)}
+.drop small{display:block;color:var(--faint);font-size:12px}
+.drop b{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.files{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.files li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px}
+.files li.lost{background:var(--warn-soft);border-color:#efd9a8}
+.files .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .sz{color:var(--faint);font-size:12px;white-space:nowrap}
+.files .x{all:unset;cursor:pointer;color:var(--faint);font-size:18px;line-height:1;padding:0 4px}
+.files .x:hover{color:var(--err)}
+.docstatus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.docstatus .muted{color:var(--muted);margin-right:2px}
+.link{all:unset;cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:550}
+.link:hover{text-decoration:underline}
+.link.danger{color:var(--err)}
+.add{all:unset;cursor:pointer;display:inline-flex;gap:7px;align-items:center;color:var(--accent);font-weight:600;font-size:14px;padding:6px 2px}
+.add:hover{text-decoration:underline}
+.sub{border-left:3px solid var(--accent-soft);padding-left:16px;margin-top:18px}
+.sub h4{margin:0 0 4px;font-size:15px}
+.sub .hint{margin:0 0 10px}
+.pick-lbl{font-size:13px;font-weight:550;margin:0 0 8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:17px}
+.intro{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.intro li{display:flex;gap:12px;align-items:flex-start}
+.intro .ic{flex:none;width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
+.alert{border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:14px;border:1px solid}
+.alert h4{margin:0 0 6px;font-size:15px}
+.alert ul{margin:4px 0 0;padding-left:18px}
+.alert li{margin:3px 0}
+.alert.err{background:var(--err-soft);border-color:#f0c5bf;color:#6e1a14}
+.alert.warn{background:var(--warn-soft);border-color:#efd9a8;color:#5c3d07}
+.alert.info{background:#eef2f6;border-color:#d5dde6;color:#2b3a4a}
+.alert.ok{background:var(--ok-soft);border-color:#bfdcc9;color:#1f4d33}
+.alert .link{font-size:inherit}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:6px 0 16px}
+.consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);z-index:5}
+.nav-in{max-width:1120px;margin:0 auto;padding:12px 24px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nav-in .mid{font-size:13px;color:var(--faint)}
+.btn{all:unset;cursor:pointer;padding:11px 22px;border-radius:9px;font-weight:600;font-size:15px;text-align:center;box-sizing:border-box}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border:1px solid var(--field);background:#fff}
+.btn.sec:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn.big{padding:14px 28px;font-size:16px}
+.hide{visibility:hidden}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.done{text-align:center;padding:40px 24px}
+.done .big-ic{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 16px}
+.done h2{margin:0 0 8px;font-size:26px}
+.done .ref{display:inline-block;font-variant-numeric:tabular-nums;font-weight:650;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:10px 0 18px;font-size:17px}
+.done p{color:var(--muted);max-width:52ch;margin:0 auto 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.sumwrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+.sumwrap .ndfl-sum h1,.sumwrap .ndfl-sum .co{display:none}
+.restored{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;padding:14px 14px 120px;gap:14px}
+  .rail{display:none}
+  .bar{display:block;font-size:13px;color:var(--muted)}
+  .bar b{color:var(--ink)}
+  .bar .prog{margin:8px 0 2px}
+  .grid{grid-template-columns:1fr}
+  .q{padding:16px 15px}
+  .seg{display:flex}
+  .seg button{flex:1;padding:10px 4px}
+  .top-in{padding:11px 14px}
+  .brand .ti{font-size:14.5px}
+  .saved span{display:none}
+  h2.st{font-size:22px}
+  .panel{padding:18px 16px}
+  .nav-in{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{font-size:16px}
+  input[type=date]{-webkit-appearance:none;appearance:none;display:block}
+  .nav-in .mid{display:none}
+  .btn{padding:11px 16px}
+  .card{padding:13px}
+}
+@media print{.top,.rail,.nav,.bar{display:none}.layout{display:block;padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/*
+ * Сводка анкеты 3-НДФЛ — одна функция для браузера и для сервера.
+ * В браузере: window.NDFLSummary.render(payload, {fragment:true})
+ * На сервере: require('./public/summary.js').render(payload, {hrefOf})
+ * Всё, что пришло от клиента, экранируется.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.NDFLSummary = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var nl2br = function (s) { return esc(s).replace(/\n/g, '<br>'); };
+  var size = function (b) {
+    b = +b || 0;
+    return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ';
+  };
+  var fmtDate = function (iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return esc(iso);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  var CSS = [
+    '.ndfl-sum{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2128}',
+    '.ndfl-sum h1{font-size:22px;margin:2px 0 14px;line-height:1.25}',
+    '.ndfl-sum .co{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#9e1b24;font-weight:600}',
+    '.ndfl-sum h2{font-size:16px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #e2dfd8}',
+    '.ndfl-sum table.meta{border-collapse:collapse;margin-bottom:8px}',
+    '.ndfl-sum table.meta td{padding:3px 18px 3px 0;vertical-align:top}',
+    '.ndfl-sum table.meta td:first-child{color:#5f6772;white-space:nowrap}',
+    '.ndfl-sum .att{background:#fbf1dc;border:1px solid #efd9a8;border-radius:8px;padding:10px 14px;margin:14px 0}',
+    '.ndfl-sum .att h2{border:0;margin:2px 0 6px;padding:0;font-size:15px}',
+    '.ndfl-sum .att ul{margin:0;padding-left:18px}',
+    '.ndfl-sum .att li{margin:2px 0}',
+    '.ndfl-sum .att li.err{color:#a3231b}',
+    '.ndfl-sum .q{border:1px solid #e2dfd8;border-radius:8px;padding:10px 14px;margin:8px 0;background:#fff}',
+    '.ndfl-sum .q.no{background:#fafaf8}',
+    '.ndfl-sum .qh{display:flex;gap:10px;align-items:baseline}',
+    '.ndfl-sum .qh .n{font-size:11.5px;color:#5f6772;border:1px solid #e2dfd8;border-radius:5px;padding:0 6px;flex:none}',
+    '.ndfl-sum .qh .qt{flex:1}',
+    '.ndfl-sum .qh .a{flex:none;font-weight:600;font-size:12.5px;padding:1px 9px;border-radius:999px;background:#eceae4}',
+    '.ndfl-sum .q.yes .a{background:#e6f1ea;color:#2d6b47}',
+    '.ndfl-sum .q.unsure .a{background:#fbf1dc;color:#8a5a0b}',
+    '.ndfl-sum .q.none .a{background:#fbe9e7;color:#a3231b}',
+    '.ndfl-sum .blk{margin:8px 0 0 0}',
+    '.ndfl-sum .blk>.bt{font-weight:600;margin:10px 0 4px}',
+    '.ndfl-sum .card{border-left:3px solid #e2dfd8;padding:4px 0 4px 12px;margin:8px 0}',
+    '.ndfl-sum .card .ct{font-weight:600;margin-bottom:2px}',
+    '.ndfl-sum .card table{border-collapse:collapse}',
+    '.ndfl-sum .card td{padding:1px 14px 1px 0;vertical-align:top}',
+    '.ndfl-sum .card td:first-child{color:#5f6772}',
+    '.ndfl-sum ul.files{margin:4px 0;padding-left:18px}',
+    '.ndfl-sum ul.files span{color:#8a919b;font-size:12px;margin-left:6px}',
+    '.ndfl-sum .ds{color:#8a5a0b;font-size:13px}',
+    '.ndfl-sum .note{background:#f5f4f0;border-radius:6px;padding:6px 10px;margin-top:4px}',
+    '.ndfl-sum .muted{color:#8a919b}',
+    '@media print{.ndfl-sum .q{break-inside:avoid}}'
+  ].join('\n');
+
+  function filesList(files, hrefOf) {
+    if (!files || !files.length) return '';
+    return '<ul class="files">' + files.map(function (f) {
+      var href = hrefOf ? hrefOf(f) : null;
+      var name = esc(f.name);
+      return '<li>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) +
+        '<span>' + size(f.size) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function cardHtml(c, hrefOf) {
+    var rows = (c.fields || []).filter(function (r) { return r && r[1]; })
+      .map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + nl2br(r[1]) + '</td></tr>'; }).join('');
+    return '<div class="card">' +
+      (c.title ? '<div class="ct">' + esc(c.title) + '</div>' : '') +
+      (rows ? '<table>' + rows + '</table>' : '') +
+      filesList(c.files, hrefOf) +
+      (c.docs ? '<div class="ds">Документы: ' + esc(c.docs) + '</div>' : '') +
+      (c.note ? '<div class="note">' + nl2br(c.note) + '</div>' : '') +
+      (!rows && !(c.files && c.files.length) && !c.docs && !c.note ? '<div class="muted">Подробности не заполнены</div>' : '') +
+      '</div>';
+  }
+
+  function render(p, o) {
+    o = o || {};
+    var hrefOf = o.hrefOf || null;
+    var c = p.contact || {};
+    var x = '';
+    x += '<div class="co">' + esc(p.company || '') + '</div>';
+    x += '<h1>Опросник для подготовки 3-НДФЛ за ' + esc(p.year) + ' год</h1>';
+    x += '<table class="meta">' +
+      '<tr><td>Клиент</td><td><b>' + esc(c.fio) + '</b></td></tr>' +
+      (c.email ? '<tr><td>E-mail</td><td>' + esc(c.email) + '</td></tr>' : '') +
+      (c.phone ? '<tr><td>Телефон</td><td>' + esc(c.phone) + '</td></tr>' : '') +
+      (c.pref && c.pref.length ? '<tr><td>Удобная связь</td><td>' + esc(c.pref.join(', ')) + '</td></tr>' : '') +
+      (p.submittedAt ? '<tr><td>Отправлено</td><td>' + fmtDate(p.submittedAt) + '</td></tr>' : '') +
+      (p.ref ? '<tr><td>Номер анкеты</td><td>' + esc(p.ref) + '</td></tr>' : '') +
+      '</table>';
+
+    if (p.attention && p.attention.length) {
+      x += '<div class="att"><h2>Требует внимания (' + p.attention.length + ')</h2><ul>' +
+        p.attention.map(function (a) {
+          return '<li class="' + esc(a.lvl) + '"><b>' + esc(a.where) + '</b> — ' + esc(a.text) + '</li>';
+        }).join('') + '</ul></div>';
+    }
+
+    (p.sections || []).forEach(function (s) {
+      x += '<h2>' + esc(s.title) + '</h2>';
+      (s.questions || []).forEach(function (q) {
+        var code = q.answerCode || 'none';
+        x += '<div class="q ' + esc(code) + '"><div class="qh">' +
+          (q.n ? '<span class="n">п. ' + esc(q.n) + '</span>' : '') +
+          '<span class="qt">' + esc(q.title) + '</span>' +
+          '<span class="a">' + esc(q.answer || 'нет ответа') + '</span></div>';
+        (q.blocks || []).forEach(function (b) {
+          x += '<div class="blk">' + (b.title ? '<div class="bt">' + esc(b.title) + '</div>' : '') +
+            (b.cards || []).map(function (cd) { return cardHtml(cd, hrefOf); }).join('') + '</div>';
+        });
+        x += '</div>';
+      });
+    });
+
+    var g = p.general || {};
+    if (g.note || (g.files && g.files.length)) {
+      x += '<h2>Дополнительно</h2>' + cardHtml({ title: '', fields: [], files: g.files, note: g.note }, hrefOf);
+    }
+
+    if (o.fragment) return '<div class="ndfl-sum">' + x + '</div>';
+    return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>Анкета 3-НДФЛ — ' + esc(c.fio) + '</title>' +
+      '<style>body{margin:0;background:#f5f4f0}.wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}' + CSS + '</style>' +
+      '</head><body><div class="wrap"><div class="ndfl-sum">' + x + '</div></div></body></html>';
+  }
+
+  return { render: render, CSS: CSS, esc: esc };
+});
+
+</script>
+<script>
+/* ================================================================
+   НАСТРОЙКИ — правьте только этот блок
+   ================================================================ */
+const CONFIG = {
+  company: 'Альфа-Капитал',
+  department: 'Дирекция налогового сопровождения инвестиционной деятельности',
+  year: 2025,
+  submitUrl: '',                    // пусто = без сервера: анкета уходит архивом на fallbackEmail
+  fallbackEmail: 'tax@example.ru',  // куда отправлять архив, если онлайн-отправка недоступна
+  maxFileMB: 50,                    // ограничение на один файл
+  privacyUrl: '',                   // ссылка на политику обработки персональных данных (если есть)
+};
+</script>
+<script>
+'use strict';
+const Y = CONFIG.year;
+const t = s => String(s || '').replace(/\{Y\}/g, Y);
+const rid = () => Math.random().toString(36).slice(2, 10);
+const KEY = 'opros-3ndfl-' + Y;
+
+/* ---------- Справочники ---------- */
+const YN = [['yes', 'Да'], ['no', 'Нет'], ['unsure', 'Не уверен(а)']];
+const DOCS = [['later', 'Предоставлю позже'], ['sent', 'Уже передавал(а) ранее'], ['help', 'Нужна помощь с документом']];
+const DOCSMAP = Object.fromEntries(DOCS);
+const CUR = ['RUB', 'USD', 'EUR', 'AED', 'CNY', 'GBP', 'CHF', 'Другая'];
+const country = { k: 'country', l: 'Страна', ph: 'Например, Россия, Кипр, ОАЭ' };
+
+/* ---------- Структура опросника (по PDF, п. 1–14) ---------- */
+const STEPS = [
+  { id: 'start', title: 'Начало', s: 'Начало' },
+  {
+    id: 'resid', title: 'Пребывание и резидентство', s: 'Резидентство',
+    lead: 'От этого зависит, по какой ставке и с каких доходов считается налог. Если не считали дни — ничего страшного, укажите поездки, мы посчитаем сами.',
+    qs: [
+      {
+        id: 'r183', title: 'Провели ли вы в {Y} году на территории России 183 дня и более?',
+        hint: 'Считаются дни фактического нахождения в России за календарный год, включая дни въезда и выезда.',
+        opts: [['yes', 'Да'], ['no', 'Нет'], ['unsure', 'Не считал(а)']], on: ['no', 'unsure'],
+        s: 'Дни в России', card: 'Период за пределами России', add: 'Добавить ещё период',
+        intro: 'Перечислите периоды, когда вы были за пределами России в {Y} году. Можно примерно — уточним по документам.',
+        fields: [country, { k: 'from', l: 'С', t: 'date' }, { k: 'to', l: 'По', t: 'date' },
+          { k: 'purpose', l: 'Цель поездки', t: 'select', o: ['Работа', 'Учёба', 'Лечение', 'Отдых', 'Проживание', 'Другое'] }],
+        docs: 'страницы загранпаспорта с отметками о пересечении границы, посадочные талоны или справка о периодах пребывания — если есть под рукой.'
+      },
+      {
+        id: 'rForeign', title: 'Считаетесь ли вы налоговым резидентом другого государства в {Y} году?',
+        hint: 'Например, у вас есть сертификат налогового резидентства или вы подаёте декларацию в другой стране как резидент.',
+        s: 'Резидентство другой страны', card: 'Государство', add: 'Добавить государство',
+        fields: [country, { k: 'cert', l: 'Сертификат резидентства', t: 'select', o: ['Есть', 'Запрошу', 'Нет'] }],
+        docs: 'сертификат налогового резидентства и (если есть) налоговая декларация, поданная в этой стране.'
+      }
+    ]
+  },
+  {
+    id: 'income', title: 'Доходы', s: 'Доходы',
+    lead: 'Отметьте, что было в {Y} году. Подробности откроются только там, где вы ответите «Да». Суммы переписывать не нужно — достаточно приложить документы.',
+    qs: [
+      {
+        id: 'q1', n: '1', s: 'Работа по найму', title: 'Получали ли вы в {Y} году доход от работы по найму в России или за рубежом?',
+        card: 'Работодатель', add: 'Добавить работодателя',
+        fields: [{ k: 'name', l: 'Работодатель', ph: 'Название компании' }, country,
+          { k: 'period', l: 'Период работы в {Y} году', ph: 'Например, весь год или март–декабрь', w: 'full' }],
+        docs: 'справка о доходах (2-НДФЛ) от российского работодателя; по работе за рубежом — справка о доходах и удержанных налогах или налоговая форма страны.'
+      },
+      {
+        id: 'q2', n: '2', s: 'Брокерские счета', title: 'Были ли у вас в {Y} году операции с ценными бумагами на брокерских счетах — российских или иностранных?',
+        hint: 'Покупка и продажа акций, облигаций и фондов, получение дивидендов и купонов, сделки с фьючерсами и опционами.',
+        card: 'Брокерский счёт', add: 'Добавить брокера',
+        fields: [{ k: 'name', l: 'Брокер', ph: 'Например, Альфа-Банк, Interactive Brokers' }, country,
+          { k: 'type', l: 'Вид счёта', t: 'select', o: ['Обычный брокерский', 'ИИС', 'Не знаю'] },
+          { k: 'ops', l: 'Что было по счёту', t: 'chips', o: ['Покупка и продажа бумаг', 'Дивиденды', 'Купоны', 'Фьючерсы, опционы', 'Займ бумаг / овернайт', 'Перевод бумаг от другого брокера'] }],
+        docs: 'брокерский отчёт за весь {Y} год; по российскому брокеру — также справка 2-НДФЛ или налоговый отчёт; если бумаги переводились — документы о цене их покупки.'
+      },
+      {
+        id: 'q3', n: '3', s: 'Продажа имущества', title: 'Продавали ли вы в {Y} году недвижимое или движимое имущество?',
+        hint: 'Квартиру, дом, землю, машину, другое имущество — в России или за рубежом.',
+        card: 'Продажа', add: 'Добавить продажу',
+        fields: [{ k: 'kind', l: 'Что продано', t: 'select', o: ['Квартира, комната или дом', 'Земельный участок', 'Нежилая недвижимость', 'Автомобиль или другой транспорт', 'Другое имущество'] },
+          country, { k: 'saleDate', l: 'Дата продажи', t: 'date' },
+          { k: 'acq', l: 'Как и когда получено', ph: 'Например, куплено в 2019 г., наследство 2022 г.' }],
+        docs: 'договор продажи и документы об оплате; договор покупки (или документы о наследстве, дарении) и подтверждение расходов на приобретение; выписка ЕГРН — для российской недвижимости.'
+      },
+      {
+        id: 'q4', n: '4', s: 'Зарубежные счета и вклады', title: 'Есть ли у вас счёт или вклад (депозит) в зарубежном банке?',
+        hint: 'Ниже уточним, начислялись ли по нему проценты в {Y} году.',
+        card: 'Зарубежный банк', add: 'Добавить банк',
+        fields: [{ k: 'name', l: 'Банк', ph: 'Название банка' }, country,
+          { k: 'interest', l: 'Начислялись ли проценты в {Y} году', t: 'select', o: ['Да', 'Нет', 'Не знаю'], w: 'full' }],
+        docs: 'выписка по счёту за {Y} год или справка банка о начисленных процентах и удержанном налоге.'
+      },
+      {
+        id: 'q5a', n: '5', s: 'Криптовалюта', title: 'Покупали, продавали или обменивали ли вы криптовалюту в {Y} году?',
+        card: 'Биржа или кошелёк', add: 'Добавить биржу или кошелёк',
+        fields: [{ k: 'name', l: 'Биржа или кошелёк', ph: 'Например, Bybit, Ledger', w: 'full' },
+          { k: 'ops', l: 'Какие были операции', t: 'chips', o: ['Продажа за деньги', 'Обмен на другую криптовалюту', 'Майнинг, стейкинг, airdrop', 'Оплата товаров и услуг'] }],
+        docs: 'выгрузка истории операций с биржи или из кошелька за {Y} год, а по проданным монетам — и за период их покупки.'
+      },
+      {
+        id: 'q5b', n: '5', s: 'Драгоценные металлы', title: 'Покупали или продавали ли вы драгоценные металлы в {Y} году?',
+        hint: 'Слитки, монеты, обезличенные металлические счета (ОМС).',
+        card: 'Операция', add: 'Добавить операцию',
+        fields: [{ k: 'form', l: 'Форма', t: 'select', o: ['Слитки', 'Монеты', 'ОМС', 'Другое'] },
+          { k: 'name', l: 'Банк или продавец', ph: 'Название' }],
+        docs: 'договоры, выписки по ОМС, документы о покупке и продаже.'
+      },
+      {
+        id: 'q6', n: '6', s: 'Доли в компаниях и фондах', title: 'Продавали ли вы в {Y} году доли в компаниях или фондах?',
+        hint: 'В том числе выходили из состава участников или пайщиков, получали деньги при уменьшении капитала или погашении паёв.',
+        card: 'Компания или фонд', add: 'Добавить компанию или фонд',
+        fields: [{ k: 'name', l: 'Компания или фонд', ph: 'Название' }, country,
+          { k: 'op', l: 'Что произошло', t: 'select', o: ['Продажа доли или акций', 'Выход из состава участников', 'Уменьшение капитала', 'Погашение паёв', 'Другое'] },
+          { k: 'date', l: 'Дата', t: 'date' }],
+        docs: 'договор и документы об оплате, решение об уменьшении капитала или справка о погашении паёв, документы о расходах на приобретение доли.'
+      },
+      {
+        id: 'q7', n: '7', s: 'Иные доходы', type: 'multi', title: 'Получали ли вы в {Y} году иные доходы?',
+        hint: 'Например, от сдачи имущества в аренду, по договорам ГПХ, выигрыши, доходы от КИК. Отметьте всё подходящее — для каждого пункта откроются уточнения.',
+        items: [
+          { id: 'rent', l: 'Сдача имущества в аренду', s: 'Аренда', card: 'Объект', add: 'Добавить объект',
+            fields: [{ k: 'name', l: 'Объект', ph: 'Например, квартира в Москве' }, country, { k: 'period', l: 'Период сдачи в {Y} году', ph: 'Например, весь год', w: 'full' }],
+            docs: 'договор аренды и выписки о поступлении арендной платы.' },
+          { id: 'gph', l: 'Договоры ГПХ: подряд, услуги, авторские', s: 'Договоры ГПХ', card: 'Заказчик', add: 'Добавить заказчика',
+            fields: [{ k: 'name', l: 'Заказчик', ph: 'Название или ФИО' }, country],
+            docs: 'договор и акты; если заказчик — российская организация, справка 2-НДФЛ.' },
+          { id: 'prize', l: 'Выигрыши и призы', s: 'Выигрыши и призы', card: 'Выигрыш или приз', add: 'Добавить ещё',
+            fields: [{ k: 'name', l: 'Организатор', ph: 'Лотерея, конкурс, букмекер…', w: 'full' }],
+            docs: 'документы организатора о выигрыше или призе.' },
+          { id: 'claim', l: 'Уступка прав требования', s: 'Уступка прав требования', card: 'Право требования', add: 'Добавить ещё',
+            fields: [{ k: 'name', l: 'Что уступлено', ph: 'Например, права по ДДУ', w: 'full' }],
+            docs: 'договор уступки, документы об оплате и о приобретении права.' },
+          { id: 'cfc', l: 'Доходы от контролируемой иностранной компании (КИК)', s: 'КИК', card: 'Компания', add: 'Добавить компанию',
+            fields: [{ k: 'name', l: 'Компания', ph: 'Название' }, country, { k: 'share', l: 'Ваша доля', ph: 'Например, 50%' }],
+            docs: 'финансовая отчётность компании за {Y} год, аудиторское заключение (если есть), документы о распределении прибыли.' },
+          { id: 'ltip', l: 'Программа долгосрочного вознаграждения (акции, опционы от работодателя)', s: 'Долгосрочное вознаграждение', card: 'Программа', add: 'Добавить программу',
+            fields: [{ k: 'name', l: 'Компания', ph: 'Работодатель или эмитент' }, { k: 'kind', l: 'Форма', ph: 'Акции, опционы, RSU…' }],
+            docs: 'условия программы и документы о передаче бумаг или выплате.' },
+          { id: 'other', l: 'Другие поступления', s: 'Другие поступления', card: 'Доход', add: 'Добавить доход',
+            fields: [{ k: 'name', l: 'Что за доход', ph: 'Опишите коротко' }, country],
+            docs: 'любые документы, подтверждающие доход.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'deduct', title: 'Расходы и вычеты', s: 'Расходы и вычеты',
+    lead: 'Эти расходы могут уменьшить налог. Если что-то было — приложите документы, мы проверим, положен ли вычет.',
+    qs: [
+      {
+        id: 'q8', n: '8', s: 'Покупка жилья', title: 'Покупали ли вы в {Y} году или ранее жильё и ещё не заявляли вычет на его покупку?',
+        hint: 'Квартира, дом, комната, земля под жилой дом, доля в жилье. Сюда же — проценты по ипотеке.',
+        card: 'Объект', add: 'Добавить объект',
+        fields: [{ k: 'kind', l: 'Что куплено', t: 'select', o: ['Квартира', 'Комната', 'Жилой дом', 'Земельный участок под ИЖС', 'Доля в жилье'] },
+          { k: 'year', l: 'Год покупки', ph: 'Например, 2023' },
+          { k: 'mortgage', l: 'Ипотека', t: 'select', o: ['Да', 'Нет'] },
+          { k: 'prior', l: 'Заявляли вычет раньше?', t: 'select', o: ['Не заявлял(а)', 'Заявлял(а) частично', 'Заявлял(а) полностью', 'Не помню'] }],
+        docs: 'договор купли-продажи или ДДУ и акт приёма-передачи, выписка ЕГРН, документы об оплате; при ипотеке — кредитный договор и справка банка об уплаченных процентах.'
+      },
+      {
+        id: 'q9', n: '9', s: 'Обучение', title: 'Оплачивали ли вы в {Y} году обучение — своё или близких родственников?',
+        card: 'Обучение', add: 'Добавить ещё',
+        fields: [{ k: 'whom', l: 'Чьё обучение', t: 'select', o: ['Своё', 'Ребёнка', 'Подопечного', 'Брата или сестры', 'Супруга(и)'] },
+          { k: 'name', l: 'Учебное заведение', ph: 'Название' }],
+        docs: 'справка об оплате образовательных услуг для налоговой (её выдаёт учебное заведение) или договор и платёжные документы.'
+      },
+      {
+        id: 'q10', n: '10', s: 'Лечение', title: 'Оплачивали ли вы в {Y} году лечение или лекарства в России — для себя или родственников?',
+        hint: 'Сюда же — полис добровольного медицинского страхования (ДМС), если оплачивали сами.',
+        card: 'Лечение', add: 'Добавить ещё',
+        fields: [{ k: 'whom', l: 'За кого', t: 'select', o: ['За себя', 'Супруга(и)', 'Родителей', 'Детей', 'Подопечных'] },
+          { k: 'name', l: 'Клиника или страховая', ph: 'Название' },
+          { k: 'costly', l: 'Дорогостоящее лечение', t: 'select', o: ['Да', 'Нет', 'Не знаю'] }],
+        docs: 'справка об оплате медицинских услуг для налоговой (выдаёт клиника); для лекарств — рецепт и чеки; для ДМС — договор и документы об оплате.'
+      },
+      {
+        id: 'q11', n: '11', s: 'Благотворительность', title: 'Делали ли вы в {Y} году добровольные пожертвования на благотворительность?',
+        card: 'Пожертвование', add: 'Добавить ещё',
+        fields: [{ k: 'name', l: 'Организация', ph: 'Название фонда' }, { k: 'amount', l: 'Сумма', t: 'money', opt: true }],
+        docs: 'платёжные документы и договор пожертвования (если есть).'
+      },
+      {
+        id: 'q12', n: '12', s: 'Долгосрочные сбережения', title: 'Делали ли вы в {Y} году взносы на долгосрочные сбережения?',
+        hint: 'Программа долгосрочных сбережений, негосударственный пенсионный фонд, индивидуальный инвестиционный счёт (ИИС).',
+        card: 'Взнос', add: 'Добавить ещё',
+        fields: [{ k: 'kind', l: 'Вид', t: 'select', o: ['ИИС', 'Программа долгосрочных сбережений', 'Негосударственный пенсионный фонд', 'Добровольное пенсионное страхование', 'Долгосрочное страхование жизни', 'Другое'] },
+          { k: 'name', l: 'Организация', ph: 'Брокер, НПФ, страховая' },
+          { k: 'amount', l: 'Сумма взносов', t: 'money', opt: true }],
+        docs: 'договор, документы об оплате взносов, справка организации о взносах.'
+      },
+      {
+        id: 'q13', n: '13', s: 'Фитнес и спорт', title: 'Оплачивали ли вы в {Y} году фитнес или спортивные занятия — свои или детей?',
+        card: 'Занятия', add: 'Добавить ещё',
+        fields: [{ k: 'whom', l: 'За кого', t: 'select', o: ['За себя', 'За ребёнка', 'За подопечного'] },
+          { k: 'name', l: 'Клуб или организация', ph: 'Название' }],
+        docs: 'справка об оплате физкультурно-оздоровительных услуг для налоговой — её выдаёт клуб.'
+      }
+    ]
+  },
+  {
+    id: 'foreign', title: 'Налоги за рубежом и прочее', s: 'Налоги за рубежом',
+    lead: 'Последний шаг перед проверкой. Если вы платили налог в другой стране, его часто можно зачесть.',
+    qs: [
+      {
+        id: 'q14', n: '14', s: 'Налоги за рубежом', title: 'Платили ли вы в {Y} году налоги за рубежом — или их удерживали из ваших доходов?',
+        hint: 'Например, налог с иностранных дивидендов, удержанный брокером, или налог с зарплаты в другой стране.',
+        card: 'Налог', add: 'Добавить ещё',
+        fields: [country, { k: 'src', l: 'С какого дохода', t: 'select', o: ['Зарплата', 'Дивиденды', 'Проценты', 'Продажа имущества или бумаг', 'Аренда', 'Другое'] },
+          { k: 'amount', l: 'Сумма налога', t: 'money', opt: true }],
+        docs: 'подтверждение иностранного налогового органа, налоговая декларация страны или брокерский отчёт с удержанным налогом.'
+      }
+    ],
+    general: true
+  },
+  { id: 'review', title: 'Проверка и отправка', s: 'Отправка' }
+];
+const UNSURE = { card: '', repeat: false, fields: [], docs: '', noteLabel: 'Опишите ситуацию своими словами', notePh: 'Например: «был счёт у иностранного брокера, но не помню, были ли продажи»' };
+const GENERAL = { card: '', repeat: false, fields: [], docs: '', noteLabel: 'Общий комментарий для консультанта', notePh: 'Всё, что, по-вашему, нам стоит знать' };
+
+/* ---------- Состояние и черновик ---------- */
+const newCard = () => ({ uid: rid(), f: {}, files: [], docs: '', note: '' });
+const fresh = () => ({ v: 1, step: 0, contact: { pref: [] }, answers: {}, files: {}, general: newCard(), consent: false, created: Date.now() });
+let S, restored = false, lastSaved = null, sent = null, tried = false;
+try { S = JSON.parse(localStorage.getItem(KEY)); restored = !!(S && S.v === 1); } catch (e) { S = null; }
+if (!S || S.v !== 1) S = fresh();
+const ans = q => (S.answers[q.id] ||= { a: null, cards: [], sel: [], sub: {}, u: newCard() });
+
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    S.updated = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); lastSaved = new Date(); } catch (e) { lastSaved = null; }
+    const el = document.querySelector('.saved span');
+    if (el) el.textContent = savedText();
+    updateProgress();
+  }, 250);
+}
+const savedText = () => lastSaved ? 'Черновик сохранён · ' + lastSaved.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : 'Черновик сохраняется автоматически';
+
+/* Файлы: в памяти + IndexedDB (чтобы пережили перезагрузку страницы) */
+const MEM = new Map();
+const idb = (() => {
+  let dbp;
+  const db = () => dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('opros-3ndfl-files', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = (mode, fn) => db().then(d => new Promise((res, rej) => {
+    const tr = d.transaction('f', mode); const req = fn(tr.objectStore('f'));
+    tr.oncomplete = () => res(req && req.result); tr.onerror = () => rej(tr.error);
+  }));
+  return {
+    put: (k, v) => tx('readwrite', s => s.put(v, k)),
+    get: k => tx('readonly', s => s.get(k)),
+    del: k => tx('readwrite', s => s.delete(k)),
+    clear: () => tx('readwrite', s => s.clear())
+  };
+})();
+async function getFile(id) {
+  if (MEM.has(id)) return MEM.get(id);
+  try { const b = await idb.get(id); if (b) MEM.set(id, b); return b || null; } catch (e) { return null; }
+}
+async function checkRestoredFiles() {
+  let lost = 0;
+  for (const id of Object.keys(S.files)) {
+    const b = await getFile(id);
+    if (!b) { S.files[id].lost = true; lost++; }
+  }
+  if (lost) { save(); render(); }
+}
+
+/* ---------- Мелкие помощники ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; el.append(c.nodeType ? c : String(c)); }
+  return el;
+}
+const svg = (p, s = 20) => { const d = document.createElement('div'); d.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`; return d.firstChild; };
+const I = {
+  up: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'
+};
+const fsize = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ';
+let toastT;
+function toast(msg) {
+  document.querySelector('.toast')?.remove();
+  const el = h('div', { class: 'toast', role: 'status' }, msg);
+  document.body.append(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 4200);
+}
+
+/* ---------- Поля ---------- */
+function fieldEl(fd, card) {
+  const id = 'f' + rid(); const v = card.f[fd.k]; const type = fd.t || 'text';
+  const set = val => { card.f[fd.k] = val; save(); };
+  let ctrl;
+  if (type === 'select') {
+    ctrl = h('select', { id, onchange: e => set(e.target.value) },
+      h('option', { value: '' }, '— выберите —'), fd.o.map(o => h('option', { value: o, selected: v === o }, o)));
+  } else if (type === 'chips') {
+    ctrl = h('div', { class: 'chips', role: 'group', 'aria-labelledby': id + 'l' }, fd.o.map(o => {
+      const on = (v || []).includes(o);
+      return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: e => {
+        let arr = card.f[fd.k] || []; arr = arr.includes(o) ? arr.filter(x => x !== o) : [...arr, o]; set(arr);
+        const b = e.currentTarget; b.classList.toggle('on', arr.includes(o)); b.setAttribute('aria-pressed', arr.includes(o));
+      } }, o);
+    }));
+  } else if (type === 'money') {
+    ctrl = h('div', { class: 'money' },
+      h('input', { id, type: 'text', inputmode: 'decimal', value: v || '', placeholder: 'Сумма', oninput: e => set(e.target.value) }),
+      h('select', { 'aria-label': 'Валюта', onchange: e => { card.f[fd.k + '_cur'] = e.target.value; save(); } },
+        CUR.map(c => h('option', { selected: (card.f[fd.k + '_cur'] || 'RUB') === c }, c))));
+  } else if (type === 'textarea') {
+    ctrl = h('textarea', { id, rows: 3, placeholder: fd.ph, oninput: e => set(e.target.value) }, v || '');
+  } else {
+    ctrl = h('input', { id, type: type === 'date' ? 'date' : 'text', value: v || '', placeholder: fd.ph, oninput: e => set(e.target.value) });
+  }
+  const full = fd.w === 'full' || type === 'chips' || type === 'textarea';
+  return h('div', { class: 'field' + (full ? ' full' : '') },
+    h(type === 'chips' ? 'div' : 'label', type === 'chips' ? { class: 'lbl', id: id + 'l' } : { for: id }, t(fd.l), fd.opt ? h('span', { class: 'opt' }, ' — необязательно') : null),
+    ctrl, fd.help ? h('div', { class: 'help' }, fd.help) : null);
+}
+function fmtVal(fd, c) {
+  const v = c.f[fd.k];
+  if (fd.t === 'chips') return (v || []).join(', ');
+  if (fd.t === 'money') return v ? `${v} ${c.f[fd.k + '_cur'] || 'RUB'}` : '';
+  if (fd.t === 'date' && v) { const [y, m, d] = v.split('-'); return `${d}.${m}.${y}`; }
+  return (v || '').trim();
+}
+const cardName = (def, c) => { const fd = (def.fields || []).find(f => (!f.t || f.t === 'text') && (c.f[f.k] || '').trim()); return fd ? c.f[fd.k].trim() : ''; };
+
+/* ---------- Документы ---------- */
+async function addFiles(list, card, rer) {
+  let added = 0;
+  for (const f of Array.from(list || [])) {
+    if (f.size > CONFIG.maxFileMB * 1048576) { toast(`«${f.name}» больше ${CONFIG.maxFileMB} МБ — сожмите его или разделите на части.`); continue; }
+    if (!f.size) { toast(`«${f.name}» — пустой файл, пропускаю.`); continue; }
+    const id = rid() + rid();
+    MEM.set(id, f);
+    S.files[id] = { name: f.name, size: f.size, type: f.type };
+    card.files.push(id); added++;
+    idb.put(id, f).catch(() => {});
+  }
+  if (added) { save(); rer(); }
+}
+function removeFile(id, card) {
+  card.files = card.files.filter(x => x !== id);
+  delete S.files[id]; MEM.delete(id); idb.del(id).catch(() => {});
+}
+function docsEl(def, card, rer) {
+  const inpId = 'u' + card.uid;
+  const dz = h('label', { class: 'drop', for: inpId,
+    ondragover: e => { e.preventDefault(); dz.classList.add('over'); },
+    ondragleave: () => dz.classList.remove('over'),
+    ondrop: e => { e.preventDefault(); dz.classList.remove('over'); addFiles(e.dataTransfer.files, card, rer); } },
+    svg(I.up, 22),
+    h('span', null, h('b', null, 'Прикрепить файлы'), ' или перетащите сюда',
+      h('small', null, `PDF, фото, Excel, Word, архив — до ${CONFIG.maxFileMB} МБ каждый. Можно несколько.`)));
+  const inp = h('input', { type: 'file', multiple: true, class: 'sr', id: inpId, onchange: e => { addFiles(e.target.files, card, rer); e.target.value = ''; } });
+  const list = card.files.length ? h('ul', { class: 'files' }, card.files.map(id => {
+    const m = S.files[id] || { name: '?', size: 0 };
+    return h('li', { class: m.lost ? 'lost' : '' }, svg(I.file, 16),
+      h('span', { class: 'nm', title: m.name }, m.name),
+      h('span', { class: 'sz' }, m.lost ? 'загрузите заново' : fsize(m.size)),
+      h('button', { type: 'button', class: 'x', 'aria-label': 'Убрать файл ' + m.name, onclick: () => { removeFile(id, card); save(); rer(); } }, '×'));
+  })) : null;
+  const st = def === GENERAL ? null : h('div', { class: 'docstatus' },
+    h('span', { class: 'muted' }, card.files.length ? 'Приложили не всё?' : 'Нет документа под рукой?'),
+    DOCS.map(([k, l]) => h('button', { type: 'button', class: 'chip sm' + (card.docs === k ? ' on' : ''), 'aria-pressed': card.docs === k ? 'true' : 'false',
+      onclick: () => { card.docs = card.docs === k ? '' : k; save(); rer(); } }, l)));
+  return h('div', { class: 'docs' },
+    def.docs ? h('div', { class: 'dochint' }, h('b', null, 'Что приложить: '), t(def.docs)) : null,
+    dz, inp, list, st);
+}
+
+/* ---------- Карточки ---------- */
+function cardEl(def, store, i, rer) {
+  const card = store.cards[i]; const many = store.cards.length > 1;
+  let armed = false;
+  const del = many ? h('button', { type: 'button', class: 'link danger', onclick: e => {
+    const hasData = card.files.length || card.note || Object.values(card.f).some(v => v && v.length);
+    if (hasData && !armed) { armed = true; e.currentTarget.textContent = 'Точно удалить?'; return; }
+    card.files.slice().forEach(id => removeFile(id, card)); store.cards.splice(i, 1); save(); rer();
+  } }, 'Удалить') : null;
+  const showHead = def.repeat !== false && def.card;
+  return h('div', { class: 'card' },
+    showHead ? h('div', { class: 'cardh' }, h('span', null, def.card + (many ? ' ' + (i + 1) : '')), del) : null,
+    def.fields && def.fields.length ? h('div', { class: 'grid' }, def.fields.map(fd => fieldEl(fd, card))) : null,
+    docsEl(def, card, rer),
+    h('div', { class: 'field full' },
+      h('label', { for: 'n' + card.uid }, def.noteLabel || 'Комментарий или пояснение', h('span', { class: 'opt' }, ' — необязательно')),
+      h('textarea', { id: 'n' + card.uid, rows: 2, placeholder: def.notePh || 'Всё, что поможет нам разобраться', oninput: e => { card.note = e.target.value; save(); } }, card.note || '')));
+}
+function cardsEl(def, store, rer) {
+  if (!store.cards || !store.cards.length) store.cards = [newCard()];
+  return h('div', null,
+    def.intro ? h('p', { class: 'note-ok' }, t(def.intro)) : null,
+    store.cards.map((_, i) => cardEl(def, store, i, rer)),
+    def.repeat !== false ? h('button', { type: 'button', class: 'add', onclick: () => { store.cards.push(newCard()); save(); rer(); } }, svg(I.plus, 16), def.add || 'Добавить ещё') : null);
+}
+
+/* ---------- Вопрос ---------- */
+function qEl(q) {
+  const st = ans(q); const on = q.on || ['yes'];
+  const wrap = h('section', { class: 'q', id: 'q-' + q.id });
+  const rer = () => { const n = qEl(q); wrap.replaceWith(n); updateProgress(); };
+  wrap.append(
+    h('div', { class: 'qhead' }, q.n ? h('span', { class: 'qn' }, q.n) : null,
+      h('div', null, h('h3', { id: 't-' + q.id }, t(q.title)), q.hint ? h('p', { class: 'hint' }, t(q.hint)) : null)),
+    h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 't-' + q.id },
+      (q.opts || YN).map(([k, l]) => h('button', { type: 'button', role: 'radio', 'data-k': k, 'aria-checked': st.a === k ? 'true' : 'false', class: st.a === k ? 'on' : '',
+        onclick: () => { st.a = k; save(); rer(); } }, l))));
+  if (st.a && on.includes(st.a)) {
+    if (q.type === 'multi') {
+      const box = h('div', { class: 'details' },
+        h('p', { class: 'pick-lbl' }, 'Что именно было:'),
+        h('div', { class: 'chips' }, q.items.map(it => {
+          const sel = st.sel.includes(it.id);
+          return h('button', { type: 'button', class: 'chip' + (sel ? ' on' : ''), 'aria-pressed': sel ? 'true' : 'false', onclick: () => {
+            st.sel = sel ? st.sel.filter(x => x !== it.id) : [...st.sel, it.id];
+            st.sub[it.id] ||= { cards: [] }; save(); rer();
+          } }, it.l);
+        })));
+      q.items.filter(it => st.sel.includes(it.id)).forEach(it => {
+        box.append(h('div', { class: 'sub' }, h('h4', null, it.l), it.hint ? h('p', { class: 'hint' }, t(it.hint)) : null, cardsEl(it, st.sub[it.id] ||= { cards: [] }, rer)));
+      });
+      wrap.append(box);
+    } else {
+      wrap.append(h('div', { class: 'details' }, cardsEl(q, st, rer)));
+    }
+  } else if (st.a === 'unsure') {
+    wrap.append(h('div', { class: 'details' },
+      h('p', { class: 'note-ok' }, 'Ничего страшного — коротко опишите ситуацию, консультант уточнит детали. Если есть какие-то документы, приложите их.'),
+      cardEl(UNSURE, { cards: [st.u] }, 0, rer)));
+  }
+  return wrap;
+}
+
+/* ---------- Обход ответов: блоки, пути, внимание ---------- */
+function qBlocks(q) {
+  const st = ans(q), on = q.on || ['yes'];
+  if (!st.a) return [];
+  if (on.includes(st.a)) {
+    if (q.type === 'multi') return st.sel.map(id => { const it = q.items.find(x => x.id === id); return { def: it, item: it, cards: (st.sub[id] || { cards: [] }).cards }; });
+    return [{ def: q, cards: st.cards }];
+  }
+  if (st.a === 'unsure') return [{ def: UNSURE, cards: [st.u], unsure: true }];
+  return [];
+}
+const pad = n => String(n).padStart(2, '0');
+const clean = (s, n = 60) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, n).trim();
+function cardTitle(b, i) {
+  if (b.unsure) return '';
+  const c = b.cards[i], name = cardName(b.def, c), many = b.cards.length > 1;
+  return [b.def.card ? b.def.card + (many ? ' ' + (i + 1) : '') : '', name].filter(Boolean).join(' — ');
+}
+function cardPath(si, q, b, i) {
+  const c = b.cards[i], name = cardName(b.def, c), many = b.cards.length > 1;
+  const segs = [`${pad(si)} ${STEPS[si].s}`, (q.n ? `п${q.n} ` : '') + q.s];
+  if (b.item) segs.push(b.item.s);
+  if (b.unsure) segs.push('Пояснение');
+  else if (many || name) segs.push((many ? (i + 1) + ' ' : '') + (name || b.def.card));
+  return segs;
+}
+function whereLabel(q, b, i) {
+  return [q.n ? 'п. ' + q.n : null, q.s, b && b.item ? b.item.s : null, b && b.cards.length > 1 ? (cardName(b.def, b.cards[i]) || b.def.card + ' ' + (i + 1)) : (b ? cardName(b.def, b.cards[i]) : null)].filter(Boolean).join(' · ');
+}
+function questionSteps() { return STEPS.map((s, si) => ({ s, si })).filter(x => x.s.qs); }
+
+function attention() {
+  const A = [];
+  for (const { s, si } of questionSteps()) for (const q of s.qs) {
+    const st = ans(q);
+    const go = { step: si, q: q.id };
+    if (!st.a) { A.push({ lvl: 'err', where: whereLabel(q), text: 'нет ответа', ...go }); continue; }
+    if (st.a === 'unsure') A.push({ lvl: 'warn', where: whereLabel(q), text: 'ответ «' + ((q.opts || YN).find(o => o[0] === 'unsure')[1]) + '» — нужна консультация', ...go });
+    if (q.type === 'multi' && st.a === 'yes' && !st.sel.length) A.push({ lvl: 'err', where: whereLabel(q), text: 'не отмечено, какие именно доходы были', ...go });
+    for (const b of qBlocks(q)) {
+      if (b.unsure) continue;
+      b.cards.forEach((c, i) => {
+        const w = whereLabel(q, b, i);
+        if (c.docs === 'help') A.push({ lvl: 'warn', where: w, text: 'нужна помощь с документами', ...go });
+        else if (c.docs === 'later') A.push({ lvl: 'info', where: w, text: c.files.length ? 'часть документов будет позже' : 'документы будут позже', ...go });
+        else if (c.docs === 'sent') A.push({ lvl: 'info', where: w, text: 'документы переданы ранее', ...go });
+        else if (!c.files.length) A.push({ lvl: 'warn', where: w, text: 'документы не приложены', ...go });
+        if (c.files.some(id => S.files[id]?.lost)) A.push({ lvl: 'warn', where: w, text: 'файл нужно загрузить заново', ...go });
+      });
+    }
+  }
+  return A;
+}
+function blockingErrors() {
+  const E = [];
+  const c = S.contact;
+  if (!(c.fio || '').trim()) E.push({ text: 'Укажите ФИО', step: 0, field: 'c-fio' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || '').trim())) E.push({ text: 'Укажите корректный e-mail', step: 0, field: 'c-email' });
+  attention().filter(a => a.lvl === 'err').forEach(a => E.push({ text: a.where + ': ' + a.text, step: a.step, q: a.q }));
+  if (!S.consent) E.push({ text: 'Подтвердите согласие на обработку персональных данных', step: STEPS.length - 1, field: 'consent' });
+  return E;
+}
+
+/* ---------- Сборка анкеты для отправки ---------- */
+function buildPayload(ref) {
+  const files = []; const used = new Map();
+  const addFile = (id, segs) => {
+    const m = S.files[id]; if (!m || m.lost) return null;
+    const folder = segs.map(x => clean(x)).filter(Boolean);
+    const key = folder.join('/'); const set = used.get(key) || new Set(); used.set(key, set);
+    let name = clean(m.name, 120) || 'file', base = name, ext = '', k = 2;
+    const dot = name.lastIndexOf('.'); if (dot > 0) { base = name.slice(0, dot); ext = name.slice(dot); }
+    while (set.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
+    set.add(name.toLowerCase());
+    files.push({ id, path: [...folder, name], name: m.name, size: m.size });
+    return { id, name: m.name, size: m.size };
+  };
+  const sections = questionSteps().map(({ s, si }) => ({
+    title: s.title,
+    questions: s.qs.map(q => {
+      const st = ans(q); const opt = (q.opts || YN).find(o => o[0] === st.a);
+      return {
+        id: q.id, n: q.n || '', title: t(q.title), answer: opt ? opt[1] : '', answerCode: st.a || '',
+        blocks: qBlocks(q).map(b => ({
+          title: b.item ? b.item.l : (b.unsure ? 'Пояснение клиента' : null),
+          cards: b.cards.map((c, i) => ({
+            title: cardTitle(b, i),
+            fields: (b.def.fields || []).map(fd => [t(fd.l), fmtVal(fd, c)]).filter(x => x[1]),
+            files: c.files.map(id => addFile(id, cardPath(si, q, b, i))).filter(Boolean),
+            docs: DOCSMAP[c.docs] || '', note: (c.note || '').trim()
+          }))
+        }))
+      };
+    })
+  }));
+  const general = { note: (S.general.note || '').trim(), files: S.general.files.map(id => addFile(id, [`${pad(STEPS.length - 2)} Прочие документы`])).filter(Boolean) };
+  return {
+    ref, form: 'opros-3ndfl', version: 1, year: Y, company: CONFIG.company,
+    submittedAt: new Date().toISOString(),
+    contact: { fio: (S.contact.fio || '').trim(), email: (S.contact.email || '').trim(), phone: (S.contact.phone || '').trim(), pref: S.contact.pref || [] },
+    sections, general,
+    attention: attention().map(a => ({ lvl: a.lvl, where: a.where, text: a.text })),
+    files
+  };
+}
+
+/* ---------- ZIP (без сжатия) для запасного варианта ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(entries) {
+  const enc = new TextEncoder(); const parts = [], cd = []; let off = 0;
+  const d = new Date(); const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const e of entries) {
+    const data = e.data instanceof Uint8Array ? e.data : new Uint8Array(await e.data.arrayBuffer());
+    const nm = enc.encode(e.name), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cd.push(ch.buffer, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cdSize = cd.reduce((s, p) => s + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, end.buffer], { type: 'application/zip' });
+}
+function download(blob, name) {
+  const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+const surname = () => clean((S.contact.fio || 'Клиент').split(/\s+/)[0], 30) || 'Клиент';
+
+/* ---------- Отправка ---------- */
+const canPost = () => /^https?:$/.test(location.protocol) && !!CONFIG.submitUrl;
+function post(fd, onProgress) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', CONFIG.submitUrl);
+    x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => {
+      let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status >= 200 && x.status < 300 && j.ok) res(j); else rej(new Error(j.error || ('Сервер ответил ' + x.status)));
+    };
+    x.onerror = () => rej(new Error('Нет связи с сервером'));
+    x.send(fd);
+  });
+}
+let busy = false;
+async function submit() {
+  if (busy) return;
+  const errs = blockingErrors();
+  tried = true;
+  if (errs.length) { render(); document.querySelector('.alert.err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  busy = true;
+  const btn = document.getElementById('send'); const pr = document.getElementById('prog'); const msg = document.getElementById('progmsg');
+  btn?.setAttribute('aria-disabled', 'true');
+  const tmpRef = 'Ч-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + rid().slice(0, 4).toUpperCase();
+  const payload = buildPayload(tmpRef);
+  if (!canPost()) { busy = false; return fallback(payload, null); }
+  try {
+    document.getElementById('progbox').hidden = false; msg.textContent = 'Отправляем анкету и документы…';
+    const fd = new FormData();
+    fd.append('payload', JSON.stringify(payload));
+    for (const f of payload.files) { const b = await getFile(f.id); if (b) fd.append('f_' + f.id, b, f.name); }
+    const r = await post(fd, p => { pr.style.width = Math.round(p * 100) + '%'; msg.textContent = p < 1 ? `Загружено ${Math.round(p * 100)}%` : 'Сохраняем…'; });
+    payload.ref = r.ref || payload.ref;
+    sent = { ref: payload.ref, payload };
+    await clearDraft();
+    busy = false; render(); window.scrollTo(0, 0);
+  } catch (e) {
+    busy = false; fallback(payload, e);
+  }
+}
+async function clearDraft() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  try { await idb.clear(); } catch (e) {}
+}
+async function buildZip(payload) {
+  const enc = new TextEncoder(); const entries = [];
+  const pathOf = Object.fromEntries(payload.files.map(f => [f.id, f.path.join('/')]));
+  const html = NDFLSummary.render(payload, { hrefOf: f => pathOf[f.id] ? pathOf[f.id].split('/').map(encodeURIComponent).join('/') : null });
+  entries.push({ name: 'Сводка.html', data: enc.encode(html) });
+  entries.push({ name: 'answers.json', data: enc.encode(JSON.stringify(payload, null, 2)) });
+  for (const f of payload.files) { const b = await getFile(f.id); if (b) entries.push({ name: pathOf[f.id], data: b }); }
+  return makeZip(entries);
+}
+function fallback(payload, err) {
+  const main = document.querySelector('main'); main.innerHTML = '';
+  document.querySelector('.nav')?.remove();
+  const zipName = `Анкета 3-НДФЛ ${Y} — ${surname()}.zip`;
+  const subj = `Анкета 3-НДФЛ за ${Y} — ${S.contact.fio || ''}`;
+  const body = `Здравствуйте! Направляю анкету для подготовки 3-НДФЛ за ${Y} год. Архив с ответами и документами — во вложении.`;
+  const mailto = `mailto:${CONFIG.fallbackEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  // архив собираем сразу: на iPhone «Поделиться» должно вызываться прямо по нажатию, без ожидания
+  let zipFile = null;
+  const ready = buildZip(payload).then(b => (zipFile = new File([b], zipName, { type: 'application/zip' })));
+  const canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.zip', { type: 'application/zip' })] }));
+  const status = h('p', { class: 'help', style: 'margin:10px 0 0' }, 'Собираем архив…');
+  ready.then(f => { status.textContent = `Архив готов: ${fsize(f.size)}.` + (f.size > 20 * 1048576 ? ' Он больше 20 МБ — почта может его не пропустить; тогда напишите нам, пришлём ссылку для загрузки.' : ''); })
+    .catch(x => { status.textContent = 'Не удалось собрать архив: ' + x.message; });
+  const shareBtn = canShareFiles ? h('button', { class: 'btn pri', type: 'button', onclick: () => {
+    if (!zipFile) { toast('Архив ещё собирается, нажмите через секунду.'); return; }
+    navigator.share({ files: [zipFile], title: subj, text: body }).catch(x => { if (x.name !== 'AbortError') toast('Не получилось: ' + x.message); });
+  } }, 'Отправить архив: Почта, Telegram…') : null;
+  const dlBtn = h('button', { class: canShareFiles ? 'btn sec' : 'btn pri', type: 'button', onclick: async () => {
+    try { download(zipFile || await ready, zipName); } catch (x) { toast('Не удалось собрать архив: ' + x.message); }
+  } }, 'Скачать архив');
+  main.append(...[
+    h('h2', { class: 'st' }, err ? 'Не получилось отправить автоматически' : 'Остался последний шаг'),
+    err ? h('div', { class: 'alert warn' }, 'Причина: ', err.message, '. Ваши ответы и файлы не потеряны — черновик сохранён в этом браузере. Можно попробовать ещё раз или отправить архивом.') : null,
+    h('div', { class: 'panel' },
+      h('p', { class: 'lead', style: 'margin-bottom:16px' }, 'Мы собрали ваши ответы и все документы в один архив, разложив их по вопросам. Отправьте его нам на ',
+        h('a', { href: mailto }, CONFIG.fallbackEmail), '.'),
+      canShareFiles ? h('p', { class: 'help', style: 'margin:0 0 12px' }, 'Нажмите «Отправить архив» и выберите Почту — архив сразу окажется во вложении к письму. Адрес: ' + CONFIG.fallbackEmail) :
+        h('p', { class: 'help', style: 'margin:0 0 12px' }, 'Скачайте архив, затем приложите его к письму. Кнопка ниже откроет письмо с готовой темой.'),
+      h('div', { class: 'row', style: 'justify-content:flex-start;margin-top:0' }, shareBtn, dlBtn,
+        !canShareFiles ? h('a', { class: 'btn sec', href: mailto }, 'Открыть письмо') : null),
+      status),
+    h('div', { class: 'row', style: 'justify-content:flex-start' },
+      err ? h('button', { class: 'btn sec', type: 'button', onclick: () => { render(); submit(); } }, 'Попробовать отправить ещё раз') : null,
+      h('button', { class: 'btn sec', type: 'button', onclick: () => render() }, 'Вернуться к анкете'))].filter(Boolean));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Экраны ---------- */
+function stepStats(si) {
+  const s = STEPS[si];
+  if (si === 0) { const ok = !!(S.contact.fio && S.contact.email); return { done: ok, n: ok ? 1 : 0, total: 1 }; }
+  if (!s.qs) return { done: false, n: 0, total: 0 };
+  const n = s.qs.filter(q => ans(q).a).length;
+  return { done: n === s.qs.length, n, total: s.qs.length };
+}
+function totalProgress() {
+  let n = 0, tot = 0; for (const { s } of questionSteps()) { tot += s.qs.length; n += s.qs.filter(q => ans(q).a).length; }
+  return tot ? n / tot : 0;
+}
+function updateProgress() {
+  document.querySelectorAll('.rail li').forEach((li, si) => {
+    const st = stepStats(si); li.classList.toggle('done', st.done && si !== S.step);
+    const cnt = li.querySelector('.cnt'); if (cnt && STEPS[si].qs) cnt.textContent = `${st.n} из ${st.total}`;
+    const dot = li.querySelector('.dot'); if (dot) { dot.innerHTML = ''; dot.append(st.done && si !== S.step ? svg(I.check, 14) : String(si + 1)); }
+  });
+  const p = Math.round(totalProgress() * 100);
+  document.querySelectorAll('.bar .prog i').forEach(i => i.style.width = p + '%');
+}
+function go(si, qid, field) {
+  document.querySelector('.toast')?.remove();
+  S.step = Math.max(0, Math.min(STEPS.length - 1, si)); save(); render(); window.scrollTo(0, 0);
+  const target = qid ? document.getElementById('q-' + qid) : field ? document.getElementById(field) : null;
+  if (target) { target.scrollIntoView({ block: 'center' }); if (qid) { target.classList.add('flash'); setTimeout(() => target.classList.remove('flash'), 1600); } else target.focus(); }
+}
+
+function header() {
+  return h('header', { class: 'top' }, h('div', { class: 'top-in' },
+    h('div', { class: 'brand' }, h('div', { class: 'co' }, CONFIG.company), h('div', { class: 'ti' }, `Опросник для подготовки 3-НДФЛ за ${Y} год`)),
+    sent ? null : h('div', { class: 'saved' }, h('i'), h('span', null, savedText()))));
+}
+function rail() {
+  return h('nav', { class: 'rail', 'aria-label': 'Шаги опросника' },
+    h('ol', null, STEPS.map((s, si) => {
+      const st = stepStats(si);
+      return h('li', { class: (si === S.step ? 'cur' : '') + (st.done && si !== S.step ? ' done' : '') },
+        h('button', { type: 'button', 'aria-current': si === S.step ? 'step' : null, onclick: () => go(si) },
+          h('span', { class: 'dot' }, st.done && si !== S.step ? svg(I.check, 14) : String(si + 1)),
+          h('span', { class: 'lbl' }, s.title, s.qs ? h('div', { class: 'cnt' }, `${st.n} из ${st.total}`) : null)));
+    })),
+    h('div', { class: 'tip' }, 'Ответы сохраняются в этом браузере автоматически. Можно закрыть страницу и вернуться позже.'));
+}
+function mobileBar() {
+  return h('div', { class: 'bar' }, h('div', null, `Шаг ${S.step + 1} из ${STEPS.length} · `, h('b', null, STEPS[S.step].title)),
+    h('div', { class: 'prog' }, h('i', { style: `width:${Math.round(totalProgress() * 100)}%` })));
+}
+function navBar() {
+  const last = S.step === STEPS.length - 1;
+  return h('div', { class: 'nav' }, h('div', { class: 'nav-in' },
+    h('button', { type: 'button', class: 'btn sec' + (S.step === 0 ? ' hide' : ''), onclick: () => go(S.step - 1) }, '← Назад'),
+    h('span', { class: 'mid' }, `Шаг ${S.step + 1} из ${STEPS.length}`),
+    last ? h('button', { type: 'button', class: 'btn pri', onclick: submit }, 'Отправить')
+      : h('button', { type: 'button', class: 'btn pri', onclick: next }, S.step === 0 ? 'Начать' : 'Далее →')));
+}
+function next() {
+  if (S.step === 0) {
+    const bad = [];
+    if (!(S.contact.fio || '').trim()) bad.push('c-fio');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((S.contact.email || '').trim())) bad.push('c-email');
+    if (bad.length) { bad.forEach(id => document.getElementById(id)?.classList.add('bad')); document.getElementById(bad[0])?.focus(); toast('Заполните ФИО и e-mail — по ним мы свяжемся с вами.'); return; }
+  }
+  go(S.step + 1);
+}
+
+function startStep() {
+  const c = S.contact;
+  const inp = (id, k, type, ph, auto) => h('input', { id, type, value: c[k] || '', placeholder: ph, autocomplete: auto, oninput: e => { c[k] = e.target.value; e.target.classList.remove('bad'); save(); } });
+  let armed = false;
+  return [
+    h('h2', { class: 'st' }, 'Здравствуйте!'),
+    h('p', { class: 'lead' }, `Этот опросник поможет нам определить полный перечень ваших доходов, расходов и вычетов за ${Y} год и подготовить декларацию 3-НДФЛ. Он заменяет бумажную анкету: ничего не нужно распечатывать.`),
+    restored && (S.updated || 0) > (S.created || 0) ? h('div', { class: 'alert ok restored' },
+      h('span', null, 'Мы восстановили ваш черновик — можно продолжить с того места, где вы остановились.'),
+      h('button', { type: 'button', class: 'link danger', onclick: async e => {
+        if (!armed) { armed = true; e.currentTarget.textContent = 'Стереть все ответы и файлы?'; return; }
+        await clearDraft(); MEM.clear(); S = fresh(); restored = false; render();
+      } }, 'Начать заново')) : null,
+    h('div', { class: 'panel' }, h('ul', { class: 'intro' },
+      h('li', null, h('span', { class: 'ic' }, '1'), h('div', null, h('b', null, 'Около 10–15 минут. '), 'Отвечайте «Да», «Нет» или «Не уверен(а)» — подробности откроются только там, где нужно.')),
+      h('li', null, h('span', { class: 'ic' }, '2'), h('div', null, h('b', null, 'Документы прикладываются прямо к вопросам. '), 'Нет документа под рукой — отметьте «Предоставлю позже», это не мешает отправить анкету.')),
+      h('li', null, h('span', { class: 'ic' }, '3'), h('div', null, h('b', null, 'Можно прерваться. '), 'Ответы и файлы сохраняются в этом браузере — вернитесь по той же ссылке на этом же устройстве.')),
+      h('li', null, h('span', { class: 'ic' }, '4'), h('div', null, h('b', null, 'В конце — проверка. '), 'Вы увидите сводку ответов и нажмёте «Отправить». ' + (CONFIG.submitUrl ? 'Анкета и документы сразу придут вашему консультанту.' : 'Анкета и документы соберутся в архив, который останется отправить нам по почте.'))))),
+    h('div', { class: 'panel' }, h('h3', null, 'Как с вами связаться'),
+      h('div', { class: 'grid', style: 'margin:0' },
+        h('div', { class: 'field full' }, h('label', { for: 'c-fio' }, 'Фамилия, имя, отчество ', h('span', { class: 'req' }, '*')), inp('c-fio', 'fio', 'text', 'Иванов Иван Иванович', 'name')),
+        h('div', { class: 'field' }, h('label', { for: 'c-email' }, 'E-mail ', h('span', { class: 'req' }, '*')), inp('c-email', 'email', 'email', 'name@example.ru', 'email')),
+        h('div', { class: 'field' }, h('label', { for: 'c-phone' }, 'Телефон', h('span', { class: 'opt' }, ' — необязательно')), inp('c-phone', 'phone', 'tel', '+7 900 000-00-00', 'tel')),
+        fieldEl({ k: 'pref', l: 'Как удобнее уточнять вопросы', t: 'chips', o: ['E-mail', 'Телефон', 'Telegram', 'WhatsApp'] }, { f: c }))),
+  ];
+}
+function qStep(s) {
+  const out = [h('h2', { class: 'st' }, s.title), s.lead ? h('p', { class: 'lead' }, t(s.lead)) : null, s.qs.map(qEl)];
+  if (s.general) {
+    const rer = () => { const n = h('section', { class: 'q', id: 'q-general' }, ...generalInner(rer)); document.getElementById('q-general').replaceWith(n); };
+    out.push(h('section', { class: 'q', id: 'q-general' }, ...generalInner(rer)));
+  }
+  return out;
+}
+function generalInner(rer) {
+  return [h('div', { class: 'qhead' }, h('div', null, h('h3', null, 'Что-то ещё?'), h('p', { class: 'hint' }, 'Если есть документы, которые вы не знаете, к какому вопросу отнести, — загрузите их сюда, мы разберём сами. Здесь же можно оставить общий комментарий.'))),
+    h('div', { class: 'details' }, cardEl(GENERAL, { cards: [S.general] }, 0, rer))];
+}
+function reviewStep() {
+  const errs = blockingErrors().filter(e => tried || e.field !== 'consent');
+  const att = attention().filter(a => a.lvl !== 'err');
+  const payload = buildPayload('');
+  const style = document.getElementById('sum-css') || document.head.appendChild(h('style', { id: 'sum-css' }, NDFLSummary.CSS));
+  const sum = h('div', { class: 'sumwrap' }); sum.innerHTML = NDFLSummary.render({ ...payload, attention: [], ref: '', submittedAt: '' }, { fragment: true });
+  const nFiles = payload.files.length;
+  const consentLabel = h('label', { for: 'consent' }, `Я согласен(на) на обработку персональных данных, указанных в анкете и приложенных документах, в целях подготовки налоговой декларации и налоговой консультации.`,
+    CONFIG.privacyUrl ? [' ', h('a', { href: CONFIG.privacyUrl, target: '_blank', rel: 'noopener' }, 'Политика обработки данных')] : null);
+  return [
+    h('h2', { class: 'st' }, 'Проверьте и отправьте'),
+    h('p', { class: 'lead' }, `Ниже — сводка ваших ответов. Приложено файлов: ${nFiles}. Если что-то нужно поправить, нажмите на пункт или вернитесь к шагу.`),
+    errs.length ? h('div', { class: 'alert err' }, h('h4', null, 'Чтобы отправить, осталось:'),
+      h('ul', null, errs.map(e => h('li', null, h('button', { type: 'button', class: 'link', onclick: () => go(e.step, e.q, e.field) }, e.text))))) : null,
+    att.length ? h('div', { class: 'alert warn' }, h('h4', null, 'Можно отправить и так — но обратите внимание'),
+      h('ul', null, att.map(a => h('li', null, h('button', { type: 'button', class: 'link', onclick: () => go(a.step, a.q) }, a.where), ' — ', a.text)))) : null,
+    sum,
+    h('div', { class: 'panel' },
+      h('div', { class: 'consent' }, h('input', { type: 'checkbox', id: 'consent', checked: S.consent, onchange: e => { S.consent = e.target.checked; save(); } }), consentLabel),
+      !canPost() ? h('div', { class: 'alert info' }, 'После нажатия «Отправить» ответы и документы соберутся в один архив — его останется отправить нам на ' + CONFIG.fallbackEmail + '.') : null,
+      h('button', { type: 'button', id: 'send', class: 'btn pri big', onclick: submit }, 'Отправить консультанту'),
+      h('div', { hidden: true, id: 'progbox' }, h('div', { class: 'prog' }, h('i', { id: 'prog' })), h('div', { id: 'progmsg', class: 'help' })))
+  ];
+}
+function doneScreen() {
+  const p = sent.payload;
+  return h('div', { class: 'panel done' },
+    h('div', { class: 'big-ic' }, svg(I.check, 30)),
+    h('h2', null, 'Анкета отправлена'),
+    h('div', { class: 'ref' }, 'Номер: ' + sent.ref),
+    h('p', null, `Спасибо! Ответы и ${p.files.length ? 'документы (' + p.files.length + ' шт.)' : 'комментарии'} уже у консультанта. Если понадобится что-то уточнить, мы напишем на ${p.contact.email}.`),
+    h('p', null, 'Черновик в этом браузере удалён. Сохраните копию ответов для себя, если хотите.'),
+    h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn sec', onclick: () => download(new Blob([NDFLSummary.render(p)], { type: 'text/html' }), `Мои ответы 3-НДФЛ ${Y}.html`) }, 'Сохранить копию ответов')));
+}
+
+function render() {
+  const app = document.getElementById('app'); app.innerHTML = '';
+  app.append(header());
+  if (sent) { app.append(h('div', { class: 'layout', style: 'grid-template-columns:1fr;max-width:760px' }, h('main', null, doneScreen()))); return; }
+  const s = STEPS[S.step];
+  const content = S.step === 0 ? startStep() : s.qs ? qStep(s) : reviewStep();
+  app.append(h('div', { class: 'layout' }, rail(), h('main', null, mobileBar(), content)), navBar());
+  updateProgress();
+}
+render();
+checkRestoredFiles();
+</script>
+</body>
+</html>
